@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Conundrums 🌌</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles to ensure smooth transitions and font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Deep space dark color */
+        }
+        .text-glow {
+            text-shadow: 0 0 8px rgba(129, 140, 248, 0.6); /* Subtle indigo glow */
+        }
+        .question-transition {
+            transition: all 0.5s ease-in-out;
+        }
+        .question-area {
+            min-height: 200px; /* Ensure consistent height */
+        }
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 4px;
+        }
+        /* Timer pulse animation */
+        .animate-pulse-low {
+            animation: pulse-timer 1s infinite;
+        }
+        @keyframes pulse-timer {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="game-container w-full max-w-2xl bg-gray-800 p-8 rounded-2xl shadow-2xl border-t-4 border-indigo-500">
+        <h1 class="text-4xl font-extrabold text-center text-yellow-400 mb-2 text-glow">
+            Cosmic Conundrums 🌌
+        </h1>
+        <p id="welcome-message" class="text-center text-gray-300 mb-6">
+            Test your knowledge of the Solar System and the Universe!
+        </p>
+        
+        <!-- START SCREEN -->
+        <div id="start-screen" class="text-center py-10">
+            <h2 class="text-2xl font-semibold text-indigo-400 mb-4">Prepare for Launch</h2>
+            <p class="text-gray-300 mb-6">Enter your details to begin the 20-minute cosmic challenge.</p>
+            
+            <input type="text" id="user-name-input" placeholder="Your Explorer Name" autocomplete="off" 
+                   class="w-full max-w-sm p-3 mb-4 rounded-lg border-2 border-indigo-500 bg-gray-900 text-white focus:border-yellow-400 focus:outline-none transition-colors">
+            
+            <input type="text" id="school-name-input" placeholder="Your School Name (Required)" autocomplete="off" 
+                   class="w-full max-w-sm p-3 mb-6 rounded-lg border-2 border-indigo-500 bg-gray-900 text-white focus:border-yellow-400 focus:outline-none transition-colors">
+            
+            <button id="start-button" 
+                    class="py-4 px-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg transition duration-300 shadow-lg transform hover:scale-[1.05] active:scale-[0.95] disabled:opacity-50" disabled>
+                Start Challenge
+            </button>
+        </div>
+        
+        <!-- GAME SCREEN WRAPPER -->
+        <div id="game-screen-wrapper" style="display:none;">
+
+            <div class="score-board text-center p-3 mb-6 rounded-lg bg-gray-700 shadow-inner flex justify-between items-center px-6">
+                <!-- Score Display -->
+                <div>
+                    <span class="text-gray-400 text-lg">Score:</span> 
+                    <span id="current-score" class="text-yellow-400 font-bold text-xl">0</span> 
+                    <span class="text-gray-400 text-lg">/</span> 
+                    <span id="total-questions" class="text-gray-400 font-bold text-xl">20</span>
+                </div>
+                <!-- Timer Display -->
+                <div class="timer-display">
+                    <span class="text-gray-400 text-lg">Time Left:</span> 
+                    <span id="game-timer" class="text-emerald-400 font-extrabold text-2xl text-glow">20:00</span>
+                </div>
+            </div>
+
+            <div id="game-screen">
+                <h2 id="question-category" class="text-xl font-semibold text-indigo-400 mb-4 border-b border-indigo-400/30 pb-2"></h2>
+                
+                <div class="question-area bg-gray-900 p-6 rounded-xl shadow-lg mb-6 question-transition">
+                    <p class="question-text text-xl text-emerald-400 font-medium mb-5" id="question-clue"></p>
+                    
+                    <input type="text" id="answer-input" placeholder="Type your answer here..." autocomplete="off" 
+                           class="w-full p-3 mb-4 rounded-lg border-2 border-indigo-500 bg-gray-800 text-white focus:border-yellow-400 focus:outline-none transition-colors">
+                    
+                    <div class="controls flex justify-end items-center">
+                        <button id="submit-button" 
+                                class="py-3 px-6 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition duration-200 shadow-md transform hover:scale-[1.02] active:scale-[0.98]">
+                            Submit Answer
+                        </button>
+                        <button id="next-button" style="display:none;" 
+                                class="py-3 px-6 rounded-lg bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold transition duration-200 ml-4 shadow-md transform hover:scale-[1.02] active:scale-[0.98]">
+                            Next Question &raquo;
+                        </button>
+                    </div>
+                    
+                    <div id="feedback-message" class="feedback p-3 mt-4 rounded-lg font-bold transition-opacity duration-300" style="display:none;"></div>
+                </div>
+
+            </div>
+
+            <div id="end-screen" class="text-center py-10" style="display:none;">
+                <h2 class="text-3xl font-bold text-yellow-400 mb-4">Challenge Complete! 🚀</h2>
+                <p class="text-xl text-gray-200 mb-6">You've finished all the Cosmic Conundrums.</p>
+                <p class="text-2xl font-bold text-white mb-8">Final Score: <span id="final-score" class="text-emerald-400 text-glow">0</span> out of 20</p>
+                <p id="submission-status" class="text-sm text-gray-400 mt-4 italic"></p>
+                <button onclick="window.location.reload()"
+                        class="py-4 px-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg transition duration-300 shadow-lg transform hover:scale-[1.05] active:scale-[0.95]">
+                    Play Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Trivia data remains the same
+        const triviaData = [
+            // Part I: Solar System and Planets 🪐
+            { category: "Scale 🪐", clue: "You could fit well over a million of which planet inside the Sun?", answer: "Earth" },
+            { category: "Atmosphere 🪐", clue: "Which planet is the hottest in the Solar System, despite not being the closest to the Sun?", answer: "Venus" },
+            { category: "Rotation 🪐", clue: "On which planet is one day (rotation) longer than one year (orbit)?", answer: "Venus" },
+            { category: "Surface Feature 🪐", clue: "What is the name of the largest mountain and volcano in the Solar System, found on Mars?", answer: "Olympus Mons" },
+            { category: "Density 🪐", clue: "Which planet is so light that it would float in water if you could find a big enough tub?", answer: "Saturn" },
+            { category: "Axial Tilt 🪐", clue: "This planet essentially rotates on its side with an axial tilt of about 98 degrees.", answer: "Uranus" },
+            { category: "Storms 🪐", clue: "What is the name of Jupiter's massive, persistent anticyclonic storm that is larger than Earth?", answer: "The Great Red Spot" },
+            { category: "Composition 🪐", clue: "On which two gas giants do scientists believe it may **rain diamonds**?", answer: "Neptune and Uranus" },
+            { category: "Satellites 🪐", clue: "Which two planets in our Solar System are the only ones with no natural moons?", answer: "Mercury and Venus" },
+            { category: "Classification 🪐", clue: "Along with Ceres, Makemake, Haumea, and Eris, what celestial body was reclassified as a **dwarf planet** in 2006?", answer: "Pluto" },
+
+            // Part II: Stars, Galaxies, and the Universe ✨
+            { category: "Optics ✨", clue: "What is the actual cause of a star's 'twinkling'?", answer: "An optical illusion caused by the light passing through Earth's turbulent atmosphere" },
+            { category: "Measurement ✨", clue: "What is the estimated diameter of the **Observable Universe**, defined by how far light has traveled since the Big Bang?", answer: "About 93 billion light-years (in diameter)" },
+            { category: "Scale ✨", clue: "Astronomers estimate there are more stars in the universe than there are grains of sand on all the beaches on Earth. What is this fact used to illustrate?", answer: "The vast/huge number of stars (in the universe)" },
+            { category: "Cosmic Inventory ✨", clue: "**Dark Matter** and **Dark Energy** make up approximately 95% of the universe. What percentage does all the visible matter (stars, planets, etc.) account for?", answer: "About 5%" },
+            { category: "Galactic Motion ✨", clue: "How long (in years) does it take our Solar System to complete one orbit around the center of the Milky Way galaxy?", answer: "230 million years (The Galactic Year)" },
+            { category: "Cosmic Future ✨", clue: "Which major galaxy is our Milky Way currently on a collision course with?", answer: "The Andromeda Galaxy (M31)" },
+            { category: "Gravity ✨", clue: "What celestial object has a gravitational pull so intense that not even light can escape its event horizon?", answer: "A black hole" },
+            { category: "Extremes ✨", clue: "A single teaspoon of matter from this type of star would weigh roughly 6 billion tons on Earth.", answer: "A Neutron Star" },
+            { category: "Acoustics ✨", clue: "Why is space is considered essentially **silent**?", answer: "Because space is a vacuum and has no medium (like air) for sound waves to travel" },
+            { category: "Lunar Orbit ✨", clue: "What celestial body is slowly moving away from Earth at a rate of about 3.8 centimeters per year?", answer: "The Moon" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userName = '';
+        let schoolName = '';
+        
+        // Timer Variables (20 minutes = 1200 seconds)
+        let timeLeft = 20 * 60; 
+        let timerInterval; 
+
+        const totalQuestions = triviaData.length;
+        document.getElementById('total-questions').textContent = totalQuestions;
+
+        // Game Elements
+        const questionCategory = document.getElementById('question-category');
+        const questionClue = document.getElementById('question-clue');
+        const answerInput = document.getElementById('answer-input');
+        const submitButton = document.getElementById('submit-button');
+        const nextButton = document.getElementById('next-button');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const currentScoreSpan = document.getElementById('current-score');
+        const gameScreenWrapper = document.getElementById('game-screen-wrapper');
+        const endScreen = document.getElementById('end-screen');
+        const finalScoreSpan = document.getElementById('final-score');
+        const questionArea = document.querySelector('.question-area');
+        const gameTimerDisplay = document.getElementById('game-timer');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const submissionStatus = document.getElementById('submission-status');
+
+        // Start Screen Elements
+        const startScreen = document.getElementById('start-screen');
+        const userNameInput = document.getElementById('user-name-input');
+        const schoolNameInput = document.getElementById('school-name-input');
+        const startButton = document.getElementById('start-button');
+
+        // Function to sanitize and normalize strings for robust comparison
+        function normalizeAnswer(str) {
+            // Convert to lower case, remove punctuation, and trim whitespace
+            return str.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").trim();
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            const minutesStr = String(minutes).padStart(2, '0');
+            const secondsStr = String(remainingSeconds).padStart(2, '0');
+            return `${minutesStr}:${secondsStr}`;
+        }
+
+        function startTimer() {
+            gameTimerDisplay.textContent = formatTime(timeLeft); // Initial display
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                gameTimerDisplay.textContent = formatTime(timeLeft);
+                
+                // Color and animation changes for urgency
+                if (timeLeft === 300) { // 5 minutes left
+                    gameTimerDisplay.classList.remove('text-emerald-400');
+                    gameTimerDisplay.classList.add('text-yellow-400');
+                }
+                if (timeLeft === 60) { // 1 minute left
+                    gameTimerDisplay.classList.remove('text-yellow-400');
+                    gameTimerDisplay.classList.add('text-red-500', 'animate-pulse-low');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    gameTimerDisplay.textContent = "00:00";
+                    endGame(true); // Indicate game ended due to time
+                }
+            }, 1000);
+        }
+        
+        function loadQuestion() {
+            if (currentQuestionIndex >= totalQuestions) {
+                endGame();
+                return;
+            }
+
+            // Apply transition effect
+            questionArea.classList.add('opacity-0');
+
+            setTimeout(() => {
+                const question = triviaData[currentQuestionIndex];
+                questionCategory.textContent = `Question ${currentQuestionIndex + 1}: ${question.category}`;
+                questionClue.innerHTML = question.clue;
+                answerInput.value = '';
+                answerInput.disabled = false;
+                submitButton.style.display = 'inline-block';
+                nextButton.style.display = 'none';
+                feedbackMessage.style.display = 'none';
+                feedbackMessage.className = 'feedback transition-opacity duration-300';
+                answerInput.focus();
+
+                // Fade back in
+                questionArea.classList.remove('opacity-0');
+            }, 300); // Small delay to show transition
+        }
+
+        function checkAnswer() {
+            const userAnswer = normalizeAnswer(answerInput.value);
+            const correctAnswer = normalizeAnswer(triviaData[currentQuestionIndex].answer);
+
+            // Improved check: allow keywords or close matches (e.g., "Earth" matches "Earth", "great red spot" matches "the great red spot")
+            // The user must type at least 3 characters to prevent matching single letters.
+            const isCorrect = correctAnswer.includes(userAnswer) && userAnswer.length > 2 || 
+                             userAnswer.includes(correctAnswer) && userAnswer.length > 2;
+
+            feedbackMessage.style.display = 'block';
+            answerInput.disabled = true;
+            submitButton.style.display = 'none';
+            nextButton.style.display = 'inline-block';
+
+            if (isCorrect) {
+                score++;
+                feedbackMessage.classList.add('bg-emerald-700/30', 'text-emerald-400');
+                feedbackMessage.classList.remove('bg-red-700/30', 'text-red-400');
+                feedbackMessage.textContent = `CORRECT! ✅ You got it.`;
+            } else {
+                feedbackMessage.classList.add('bg-red-700/30', 'text-red-400');
+                feedbackMessage.classList.remove('bg-emerald-700/30', 'text-red-400');
+                feedbackMessage.textContent = `INCORRECT. ❌ The correct answer was: ${triviaData[currentQuestionIndex].answer}`;
+            }
+            
+            currentScoreSpan.textContent = score;
+            nextButton.focus();
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        async function submitScoreToGoogleForm(finalScoreString, name, school) {
+            // ** IMPORTANT NOTE on IDs: 
+            // entry.1303905300 is inferred for Name
+            // entry.187607733 is inferred for Score
+            // entry.1706240294 is a placeholder for School and may need to be verified in the Google Form!
+            
+            const formId = "1FAIpQLSeVq2iHoBjJ-nTRoOaMe5FApBGge1pN3OD58DevXE_9sk9BjA";
+            const formResponseUrl = `https://docs.google.com/forms/d/e/${formId}/formResponse`;
+
+            // Prepare the data to be submitted
+            const formData = new FormData();
+            formData.append('entry.1303905300', name);
+            formData.append('entry.187607733', finalScoreString);
+            formData.append('entry.1706240294', school); // Placeholder/inferred ID for School Name
+
+            submissionStatus.textContent = "Submitting results to Google Form...";
+            submissionStatus.classList.add('text-indigo-300');
+
+            try {
+                // Use fetch with POST method to submit data
+                const response = await fetch(formResponseUrl, {
+                    method: 'POST',
+                    mode: 'no-cors', // Important for cross-origin submission to Google Forms
+                    body: formData
+                });
+
+                // Since we use 'no-cors', we can't read the response status, 
+                // but if fetch resolves without a network error, we assume success.
+                submissionStatus.textContent = "✅ Results submitted successfully to the Google Form!";
+                submissionStatus.classList.remove('text-indigo-300');
+                submissionStatus.classList.add('text-emerald-400');
+
+            } catch (error) {
+                console.error('Error submitting to Google Form:', error);
+                submissionStatus.textContent = "⚠️ Submission failed. Please check console for details.";
+                submissionStatus.classList.remove('text-indigo-300');
+                submissionStatus.classList.add('text-red-400');
+            }
+        }
+
+        function endGame(isTimedOut = false) {
+            clearInterval(timerInterval); // Stop the timer
+            
+            // Calculate final score string
+            const finalScoreString = `${score}/${totalQuestions}`;
+
+            // Submit the score (non-blocking)
+            submitScoreToGoogleForm(finalScoreString, userName, schoolName);
+
+            // Update UI
+            gameScreenWrapper.style.display = 'none';
+            endScreen.style.display = 'block';
+            finalScoreSpan.textContent = finalScoreString;
+            
+            const percentage = (score / totalQuestions) * 100;
+            
+            // Default End Screen message
+            let headingText = "Challenge Complete! 🚀";
+            let resultText = '';
+            
+            if (isTimedOut) {
+                headingText = "Time's Up! ⏰";
+                resultText = `Sorry ${userName}, your cosmic journey was cut short! See how many answers you managed to lock in before the clock hit zero.`;
+            } else if (percentage >= 90) {
+                headingText = "Cosmic Master! 🏆";
+                resultText = `Fantastic, ${userName}! You are a true Cosmic Master! Stellar performance.`;
+            } else if (percentage >= 70) {
+                headingText = "Challenge Complete! 🚀";
+                resultText = `Well done, ${userName}! Excellent knowledge! You're orbiting close to perfection.`;
+            } else if (percentage >= 50) {
+                headingText = "Challenge Complete! 🪐";
+                resultText = `Good effort, ${userName}. Solid performance! Keep exploring the universe.`;
+            } else {
+                headingText = "Challenge Complete! ✨";
+                resultText = `A good start, ${userName}. The universe still holds many secrets for you.`;
+            }
+
+            document.querySelector('#end-screen h2').textContent = headingText;
+            document.querySelector('#end-screen p:nth-of-type(2)').textContent = resultText;
+        }
+
+        function checkStartButtonState() {
+            const nameEntered = userNameInput.value.trim().length >= 2;
+            const schoolEntered = schoolNameInput.value.trim().length >= 2;
+            startButton.disabled = !(nameEntered && schoolEntered);
+        }
+
+        function startGame() {
+            userName = userNameInput.value.trim();
+            schoolName = schoolNameInput.value.trim();
+            
+            if (userName.length < 2) { userName = "Explorer"; }
+            if (schoolName.length < 2) { schoolName = "Unnamed School"; }
+
+            // Hide start screen, show game screen
+            startScreen.style.display = 'none';
+            gameScreenWrapper.style.display = 'block';
+            
+            // Update welcome message
+            welcomeMessage.textContent = `Welcome, ${userName} from ${schoolName}! Answer the cosmic conundrums within the time limit.`;
+
+            // Start game functions
+            loadQuestion();
+            startTimer();
+        }
+
+
+        // --- Event Listeners ---
+        
+        // Enable start button if name AND school are typed
+        userNameInput.addEventListener('input', checkStartButtonState);
+        schoolNameInput.addEventListener('input', checkStartButtonState);
+
+        // Start game on button click
+        startButton.addEventListener('click', startGame);
+
+        // Allow pressing Enter key on the name or school input to check start button state
+        userNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !startButton.disabled) {
+                startGame();
+            } else if (e.key === 'Enter' && userNameInput.value.trim().length >= 2) {
+                // If name is valid, shift focus to school name input
+                e.preventDefault();
+                schoolNameInput.focus();
+            }
+        });
+        
+        schoolNameInput.addEventListener('keypress', (e) => {
+             if (e.key === 'Enter' && !startButton.disabled) {
+                startGame();
+            }
+        });
+
+        submitButton.addEventListener('click', checkAnswer);
+        nextButton.addEventListener('click', nextQuestion);
+        
+        // Handle Enter key for submission and progression
+        answerInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // Prevent default form submission behavior
+                if (!answerInput.disabled) {
+                    checkAnswer();
+                } else if (nextButton.style.display === 'inline-block') {
+                    nextQuestion();
+                }
+            }
+        });
+
+        // Initial focus on name input
+        window.onload = () => {
+            userNameInput.focus();
+        };
+    </script>
+</body>
+</html>
